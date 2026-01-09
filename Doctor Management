@@ -1,0 +1,213 @@
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Data.SqlClient;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace DoctorSp
+{
+    class Program
+    {
+        static void Main(string[] args)
+        {
+            while (true)
+            {
+                Console.WriteLine("\n===== CRUD OPERATIONS =====");
+                Console.WriteLine("1. Insert                -> Add New Employee Details ");
+                Console.WriteLine("2. Update                -> Upadate Employees Details");
+                Console.WriteLine("3. Delete                -> Delete Employee Details");
+                Console.WriteLine("4. Read Employees Data   -> View Employees Details");
+                Console.WriteLine("0. Exit                  -> Close Appliation");
+                Console.Write("Choose option: ");
+
+                int choice = Convert.ToInt32(Console.ReadLine());
+
+                switch (choice)
+                {
+                    case 1:
+                        InsertDoctor();
+                        break;
+                    case 2:
+                        UpdateDoctor();
+                        break;
+
+                    case 3:
+                        DeleteDoctor();
+                        break;
+
+                    case 4:
+                        ReadDoctorData();
+                        break;
+                    case 0:
+                        Console.WriteLine("Application Closed");
+                        Environment.Exit(0);
+                        break;
+
+
+                }
+            }
+        }
+        static void InsertDoctor()
+        {
+            Console.WriteLine("Enter Did");
+            int Did = Convert.ToInt32(Console.ReadLine());
+
+            Console.WriteLine("Enter Name");
+            string Name = Console.ReadLine();
+        
+            Console.WriteLine("Quilf");
+            string Qualf = Console.ReadLine();
+
+            Console.WriteLine("Exp");
+            int Exp = Convert.ToInt32(Console.ReadLine());
+
+            SqlConnection cn = new SqlConnection("data source = (localdb)\\MSSQLLocalDB; initial catalog = palleschools; integrated security = sspi");
+            cn.Open();
+            SqlCommand cmd = new SqlCommand("InsertDoctor", cn);
+            cmd.CommandType = CommandType.StoredProcedure;
+            cmd.Parameters.AddWithValue("@Did", Did);
+            cmd.Parameters.AddWithValue("@Name", Name);
+            cmd.Parameters.AddWithValue("@Qualf", Qualf);
+            cmd.Parameters.AddWithValue("@Exp", Exp);
+            cmd.ExecuteNonQuery();
+            cn.Close();
+        }
+        static void UpdateDoctor()
+        {
+            Console.WriteLine("Enter Did");
+            int Did = Convert.ToInt32(Console.ReadLine());
+
+            Console.WriteLine("Enter Name");
+            string Name = Console.ReadLine();
+
+            Console.WriteLine("Quilf");
+            string Qualf = Console.ReadLine();
+
+            Console.WriteLine("Exp");
+            int Exp = Convert.ToInt32(Console.ReadLine());
+
+            SqlConnection cn = new SqlConnection("data source = (localdb)\\MSSQLLocalDB; initial catalog = palleschools; integrated security = sspi");
+            cn.Open();
+            SqlCommand cmd = new SqlCommand("UpdateDoctor", cn);
+            cmd.CommandType = CommandType.StoredProcedure;
+            cmd.Parameters.AddWithValue("@Did", Did);
+            cmd.Parameters.AddWithValue("@Name", Name);
+            cmd.Parameters.AddWithValue("@Qualf", Qualf);
+            cmd.Parameters.AddWithValue("@Exp", Exp);
+            cmd.ExecuteNonQuery();
+            
+            cn.Close();
+        }
+        static void DeleteDoctor()
+        {
+            Console.WriteLine("Enter Did");
+            int Did = Convert.ToInt32(Console.ReadLine());
+
+            SqlConnection cn = new SqlConnection("data source = (localdb)\\MSSQLLocalDB; initial catalog = palleschools; integrated security = sspi");
+            cn.Open();
+            SqlCommand cmd = new SqlCommand("DeleteDoctor", cn);
+            cmd.CommandType = CommandType.StoredProcedure;
+            cmd.Parameters.AddWithValue("@Did", Did);
+
+            cmd.ExecuteNonQuery();
+            
+            cn.Close();
+        }
+        static void ReadDoctorData()
+        {
+            Console.WriteLine("1. Read Doctor Data By Id");
+            Console.WriteLine("2. Read Doctor Data By Name");
+            Console.WriteLine("3. Read All Doctor Data");
+            int Choice = Convert.ToInt32(Console.ReadLine());
+
+            switch (Choice)
+            {
+                case 1:
+                    ReadDoctorDataById();
+                    break;
+
+                case 2:
+                    ReadDoctorDataByName();
+                    break;
+                case 3:
+                    ReadAllDoctorData();
+                    break;
+
+            }
+            void ReadDoctorDataById()
+            {
+                Console.WriteLine("Enter Did");
+                int Did = Convert.ToInt32(Console.ReadLine());
+
+                SqlConnection cn = new SqlConnection("Data Source = (localdb)\\MSSQLLocalDB; initial catalog = palleschools; integrated security = sspi");
+                
+                SqlCommand cmd = new SqlCommand("GetDoctor", cn);
+                cmd.CommandType = CommandType.StoredProcedure;
+                
+                cmd.Parameters.AddWithValue("@Did", Did);
+                cn.Open();
+                SqlDataReader dr = cmd.ExecuteReader();
+
+                while(dr.Read())
+                {
+                    Console.WriteLine("Did   :" + dr["Did"]);
+                    Console.WriteLine("Name  :" + dr["Name"]);
+                    Console.WriteLine("Qualf :" + dr["Qualf"]);
+                    Console.WriteLine("Exp   :" + dr["Exp"]);
+                }
+                dr.Close();
+                cn.Close();
+            }
+            void ReadDoctorDataByName()
+            {
+                Console.WriteLine("Enter Name");
+                string Name = Console.ReadLine();
+
+                SqlConnection cn = new SqlConnection("Data Source = (localdb)\\MSSQLLocalDB; initial catalog = palleschools; integrated security = sspi");
+                
+                SqlCommand cmd = new SqlCommand("GetDoctor1", cn); 
+                cmd.CommandType = CommandType.StoredProcedure;
+                
+                cmd.Parameters.AddWithValue("@Name", Name);
+                cn.Open();
+                SqlDataReader dr = cmd.ExecuteReader();
+
+                while (dr.Read())
+                {
+                    Console.WriteLine("Did   :" + dr["Did"]);
+                    Console.WriteLine("Name  :" + dr["Name"]);
+                    Console.WriteLine("Qualf :" + dr["Qualf"]);
+                    Console.WriteLine("Exp   :" + dr["Exp"]);
+                }
+                dr.Close();
+                cn.Close();
+            }
+            void ReadAllDoctorData()
+            {
+                SqlConnection cn = new SqlConnection("Data Source = (localdb)\\MSSQLLocalDB; initial catalog = palleschools; integrated security = sspi");
+                
+                SqlCommand cmd = new SqlCommand("GetDoctor2", cn);
+                cmd.CommandType = CommandType.StoredProcedure;
+
+                cn.Open();
+                SqlDataReader dr = cmd.ExecuteReader();
+
+                while (dr.Read())
+                {
+                    Console.WriteLine("Did   :" + dr["Did"]);
+                    Console.WriteLine("Name  :" + dr["Name"]);
+                    Console.WriteLine("Qualf :" + dr["Qualf"]);
+                    Console.WriteLine("Exp   :" + dr["Exp"]);
+                }
+                dr.Close();
+                cn.Close();
+            }
+
+        }
+
+
+
+    }
+}
